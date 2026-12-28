@@ -253,6 +253,19 @@ async function importSeeds(store, dir) {
             if (b.type === 'img' && Array.isArray(fx.captions) && ci < fx.captions.length) return { ...b, caption: fx.captions[ci++] };
             return b;
           });
+          // 글 칸 전체 다시 짜기: blocks: [{ type:'text', text } | { type:'img', keep: 옛 사진 설명 일부, caption }]
+          if (Array.isArray(fx.blocks)) {
+            const olds = (cur.blocks || []).filter((b) => b.type === 'img');
+            const nb = [];
+            for (const b of fx.blocks) {
+              if (b.type === 'text') nb.push({ type: 'text', text: String(b.text || '') });
+              else if (b.type === 'img' && b.keep) {
+                const o = olds.find((x) => (x.caption || '').includes(b.keep));
+                if (o) nb.push({ ...o, caption: b.caption != null ? b.caption : o.caption });
+              }
+            }
+            next.blocks = nb;
+          }
           await store.update(pid, cleanPost(next));
           console.log(`[pf seed] ${key} → 글 ${pid} 내용 고침`);
         }
