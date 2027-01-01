@@ -189,10 +189,10 @@
     var quote = (function () {
       var opts = document.getElementById('qOpts');
       if (!opts) return null;
-      var PRICE = { blog: { basic: 20, standard: 30 }, threads: { '1m20': 10, '1m31': 26, '3m': 25 }, bloghome: 15, bloghomeWithBlog: 10, website: 30, diag: 0 };
+      var PRICE = { blog: { basic: 20, standard: 30 }, threads: { write: 18, care: 23 }, bloghome: 15, bloghomeWithBlog: 10, website: 30, diag: 0 };
       var CS_DETAIL = { basic: '1회 · 1시간', standard: '1주 성장 전략', premium: '1개월 밀착', vip: '3개월 집중 성장' };
-      var state = { blogPlan: 'basic', blogMonths: 1, threadsPlan: '1m20', consultPlan: 'basic' };
-      var TH_DETAIL = { '1m20': '1개월 · 월 20회', '1m31': '1개월 · 1일 1글 31회', '3m': '3개월 · 총 90회' };
+      var state = { blogPlan: 'basic', blogMonths: 1, threadsPlan: 'write', threadsMonths: 1, consultPlan: 'basic' };
+      var TH_DETAIL = { write: '글 작성 · 월 20회', care: '글 작성 + 댓글 소통 · 월 20회' };
       var linesEl = document.getElementById('qLines'), emptyEl = document.getElementById('qEmpty');
       var totalEl = document.getElementById('qTotal'), barTotal = document.getElementById('qBarTotal');
       var summary = document.getElementById('qSummary');
@@ -205,9 +205,9 @@
           var m = PRICE.blog[state.blogPlan];
           list.push({ name: '블로그 운영 대행', detail: (state.blogPlan === 'basic' ? '월 12회' : '월 20회') + ' · ' + state.blogMonths + '개월' + (state.blogMonths === 3 ? ' · 5만 원 할인' : ''), price: m * state.blogMonths - (state.blogMonths === 3 ? 5 : 0) });
         }
-        var pkgOn = on('blog') && on('threads') && state.blogMonths === 3 && state.threadsPlan === '3m';
-        // 패키지: 이벤트 기간에는 스레드를 월 10만 원 × 3개월 기준으로 잡고 10만 원 할인
-        if (on('threads')) list.push(pkgOn ? { name: '스레드 운영 대행', detail: '패키지 · 월 10만 원 × 3개월', price: 30 } : { name: '스레드 운영 대행', detail: TH_DETAIL[state.threadsPlan], price: PRICE.threads[state.threadsPlan] });
+        // 패키지: 블로그 3개월 + 스레드(댓글 소통 포함) 3개월이면 10만 원 추가 할인
+        var pkgOn = on('blog') && on('threads') && state.blogMonths === 3 && state.threadsMonths === 3 && state.threadsPlan === 'care';
+        if (on('threads')) { var tm = state.threadsMonths; list.push({ name: '스레드 운영 대행', detail: TH_DETAIL[state.threadsPlan] + ' · ' + tm + '개월' + (tm === 3 ? ' · 5만 원 할인' : ''), price: PRICE.threads[state.threadsPlan] * tm - (tm === 3 ? 5 : 0) }); }
         if (pkgOn) list.push({ name: '블로그 + 스레드 패키지 할인', detail: '둘 다 3개월로 함께 신청', price: -10, minus: true });
         if (on('consult')) list.push({ name: '1:1 스레드 계정 컨설팅', detail: CS_DETAIL[state.consultPlan], price: 0, ask: true });
         if (on('bloghome')) list.push({ name: '홈페이지형 블로그 제작', detail: on('blog') ? '블로그 운영 대행과 함께 · 5만 원 할인' : '1회 제작 · 완성 후 수정 3회', price: on('blog') ? PRICE.bloghomeWithBlog : PRICE.bloghome });
@@ -230,6 +230,7 @@
         linesEl.textContent = ''; list.forEach(function (it) { linesEl.appendChild(li(it)); });
         emptyEl.hidden = list.length > 0;
         totalEl.textContent = tw; if (barTotal) barTotal.textContent = tw;
+        var st = card('threads'); if (st) st.querySelectorAll('[data-tmonths]').forEach(function (x) { x.setAttribute('aria-pressed', +x.getAttribute('data-tmonths') === state.threadsMonths ? 'true' : 'false'); });
         var sb = card('blog'); if (sb) sb.querySelectorAll('[data-months]').forEach(function (x) { x.setAttribute('aria-pressed', +x.getAttribute('data-months') === state.blogMonths ? 'true' : 'false'); });
         if (summary) {
           summary.textContent = '';
@@ -253,6 +254,8 @@
         } else if (b.hasAttribute('data-count')) {
           b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
           state.threadsCount = b.getAttribute('data-count');
+        } else if (b.hasAttribute('data-tmonths')) {
+          state.threadsMonths = parseInt(b.getAttribute('data-tmonths'), 10) === 3 ? 3 : 1;
         } else if (b.hasAttribute('data-months')) {
           state.blogMonths = parseInt(b.getAttribute('data-months'), 10) === 3 ? 3 : 1;
         }
@@ -276,13 +279,13 @@
         },
         pkg: function () {
           ['svc-blog', 'svc-threads'].forEach(function (id) { var i = document.getElementById(id); if (i) i.checked = true; });
-          state.blogMonths = 3; state.threadsPlan = '3m';
-          var tb = opts.querySelector('[data-q=threads] [data-plan="3m"]'); if (tb) tb.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === tb ? 'true' : 'false'); });
+          state.blogMonths = 3; state.threadsMonths = 3; state.threadsPlan = 'care';
+          var tb = opts.querySelector('[data-q=threads] [data-plan="care"]'); if (tb) tb.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === tb ? 'true' : 'false'); });
           render();
         },
         reset: function () {
           opts.querySelectorAll('input[name="svc"]').forEach(function (i) { i.checked = false; });
-          state.blogPlan = 'basic'; state.blogMonths = 1; state.threadsPlan = '1m20'; state.consultPlan = 'basic';
+          state.blogPlan = 'basic'; state.blogMonths = 1; state.threadsPlan = 'write'; state.threadsMonths = 1; state.consultPlan = 'basic';
           opts.querySelectorAll('.seg').forEach(function (g) { g.querySelectorAll('button').forEach(function (x, i) { x.setAttribute('aria-pressed', i === 0 ? 'true' : 'false'); }); });
           render();
         }

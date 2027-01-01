@@ -789,7 +789,7 @@
     var d = el('input'); d.type = 'date'; d.required = true; d.min = end || ''; d.value = addMonths(end || kstToday(), months);
     [1, 2, 3].forEach(function (n) { var q = button('+' + n + '개월'); q.addEventListener('click', function () { d.value = addMonths(end || kstToday(), n); }); quick.appendChild(q); });
     f.appendChild(quick);
-    var n = el('input'); n.type = 'text'; n.maxLength = 100; n.placeholder = '메모 (예: 1개월 재계약 10만 원 입금 확인)';
+    var n = el('input'); n.type = 'text'; n.maxLength = 100; n.placeholder = '메모 (예: 1개월 재계약 18만 원 입금 확인)';
     var lw = el('label', 'ct-extrow'); lw.appendChild(el('span', null, '새 종료일')); lw.appendChild(d); f.appendChild(lw);
     var lw2 = el('label', 'ct-extrow'); lw2.appendChild(el('span', null, '메모')); lw2.appendChild(n); f.appendChild(lw2);
     var msg = el('p', 'pfa-flash'); msg.hidden = true;
@@ -846,12 +846,12 @@
     return w;
   }
   // 블로그 + 스레드 패키지: 블로그·스레드 계약서 두 장을 같은 기간으로 한 번에 만들고 링크 두 개를 카톡 문구 하나로
-  // 이벤트 기간 기준: 스레드 월 10만 원, 3개월 패키지는 스레드 금액에서 10만 원 할인
+  // 스레드는 댓글 소통 포함 상품(월 23만 원, 3개월 64만 원) 기준. 3개월 패키지는 스레드 금액에서 10만 원 더 할인
   var PKG = {
     basic: { name: 'BASIC', posts: 12, chars: 1500, imgs: 7, blog: { 1: [300000, 200000], 3: [900000, 550000] } },
     standard: { name: 'STANDARD', posts: 20, chars: 2000, imgs: 10, blog: { 1: [400000, 300000], 3: [1200000, 850000] } }
   };
-  var PKG_TH = { 1: { posts: 20, list: 200000, total: 100000 }, 3: { posts: 30, list: 300000, total: 200000 } };
+  var PKG_TH = { 1: { posts: 20, list: 230000, total: 230000 }, 3: { posts: 20, list: 690000, total: 540000 } };
   function ctPkg(src) {
     var T = (src && src.terms && src.terms.kind === 'package') ? src.terms : null, RN = !!(src && src._renew), ED = !!(T && !RN);
     ctBox.textContent = '';
@@ -859,7 +859,7 @@
     f.appendChild(ctHead(RN ? '연장 계약서 만들기 (패키지)' : ED ? '패키지 계약서 수정 (서명 전)' : '패키지 계약서 (블로그 + 스레드)'));
     if (!RN && !ED) f.appendChild(ctKindPicker(src, 'package'));
     if (RN) f.appendChild(el('p', 'pfa-flash', '지난 패키지 계약서 내용을 그대로 가져왔어요. 시작일은 지난 계약이 끝나는 다음 날(' + T.start + ')로 맞췄어요.'));
-    f.appendChild(el('p', 'pfa-hint', '블로그와 스레드가 계약서 한 장에 같이 들어가요. 계약서에는 서비스별 금액(환불 기준)이 나눠서 적혀요. 3개월은 패키지 할인 10만 원이 스레드 금액에 반영돼요.'));
+    f.appendChild(el('p', 'pfa-hint', '블로그와 스레드가 계약서 한 장에 같이 들어가요. 계약서에는 서비스별 금액(환불 기준)이 나눠서 적혀요. 블로그 이웃 관리·댓글 작업, 스레드 댓글 소통이 포함돼요. 3개월은 스레드 3개월 할인 5만 원과 패키지 할인 10만 원이 스레드 금액에 반영돼요.'));
     var g = el('div', 'pfa-grid');
     var plan = el('select'); [['basic', 'BASIC 패키지 (블로그 월 12회 + 스레드)'], ['standard', 'STANDARD 패키지 (블로그 월 20회 + 스레드)']].forEach(function (o) { var x = el('option', null, o[1]); x.value = o[0]; if (T && T.pkgPlan === o[0]) x.selected = true; plan.appendChild(x); });
     var per = el('select'); [['3', '3개월 · 10만 원 할인'], ['1', '1개월 · 추가 할인 없음']].forEach(function (o) { var x = el('option', null, o[1]); x.value = o[0]; if (T && String(T.months) === o[0]) x.selected = true; per.appendChild(x); });
@@ -869,7 +869,7 @@
     var thAcc = ctInput('text', (T && T.account) || '', '예: hangcup_ansan (@ 없이)'); thAcc.maxLength = 60;
     var blAcc = ctInput('text', (T && T.blogAccount) || '', '예: blog.naver.com/아이디'); blAcc.maxLength = 60;
     var vat = ctSelect(['별도', '포함'], (T && T.vat) || '포함');
-    var pfW = el('label', 'pfa-check ct-pfreq'); var pfReq = el('input'); pfReq.type = 'checkbox'; pfReq.checked = T ? !!T.portfolioRequired : true;
+    var pfW = el('label', 'pfa-check ct-pfreq'); var pfReq = el('input'); pfReq.type = 'checkbox'; pfReq.checked = T ? !!T.portfolioRequired : false;
     pfW.appendChild(pfReq); pfW.appendChild(el('span', null, '할인가 계약 · 포트폴리오 활용 동의 필수'));
     g.appendChild(ctField('패키지 *', plan)); g.appendChild(ctField('기간 *', per));
     g.appendChild(ctField('시작일 *', start));
@@ -886,7 +886,7 @@
       var r = sd ? new Date(sd.getFullYear(), sd.getMonth(), sd.getDate() + 6) : null; if (r) while (r.getDay() !== 2) r.setDate(r.getDate() + 1);
       var label = P.name + ' 패키지 ' + m + '개월' + (m === 3 ? ' (10만 원 할인)' : '');
       return { kind: 'package', pkg: label, pkgPlan: plan.value, client: client.value, account: thAcc.value, blogAccount: blAcc.value,
-        start: start.value, end: ed, months: m, vat: vat.value, payment: '일시불 선결제', portfolioRequired: pfReq.checked, revisions: 2, firstReport: r ? iso(r) : '',
+        start: start.value, end: ed, months: m, vat: vat.value, payment: '일시불 선결제', portfolioRequired: pfReq.checked, care: true, revisions: 2, firstReport: r ? iso(r) : '',
         bPostsMonthly: P.posts, bPostsTotal: P.posts * m, charLimit: P.chars, images: P.imgs, bPriceList: b[0], bPrice: b[1],
         postsMonthly: th.posts, postsTotal: th.posts * m, postsBonus: 0, thPriceList: th.list, thPrice: th.total,
         priceList: b[0] + th.list, priceTotal: b[1] + th.total };
@@ -1158,15 +1158,11 @@
     // 요금제: 고르면 기간·횟수·금액이 한 번에 채워짐
     // list = 정상가(그 기간 원래 금액), total = 실제 받는 금액 (중도 해지는 총 계약금액 ÷ 개월 수로 정산)
     var PLAN = {
-      'ev-1': ['이벤트 · 1개월 · 10만 원 · 총 20회', 20, 1, 200000, 100000, 0],
-      'ev-2': ['이벤트 · 2개월 · 18만 원 · 총 50회 (서비스 10회)', 20, 2, 360000, 180000, 10],
-      'ev-3': ['이벤트 · 3개월 · 25만 원 · 총 90회 (서비스 30회)', 20, 3, 530000, 250000, 30],
-      '20-1': ['월 20회 · 1개월 · 20만 원', 20, 1, 200000, 200000, 0],
-      '20-2': ['월 20회 · 2개월 · 36만 원', 20, 2, 400000, 360000, 0],
-      '20-3': ['월 20회 · 3개월 · 53만 원', 20, 3, 600000, 530000, 0],
-      '35-1': ['월 35회 · 1개월 · 28만 원', 35, 1, 280000, 280000, 0],
-      '35-2': ['월 35회 · 2개월 · 52만 원', 35, 2, 560000, 520000, 0],
-      '35-3': ['월 35회 · 3개월 · 77만 원', 35, 3, 840000, 770000, 0]
+      // [이름, 월 발행, 개월, 정상가, 받는 금액, 서비스 횟수, 댓글 소통 포함]
+      'w-1': ['글 작성 · 1개월 · 18만 원 · 월 20회', 20, 1, 180000, 180000, 0, false],
+      'w-3': ['글 작성 · 3개월 · 49만 원 · 총 60회 (5만 원 할인)', 20, 3, 540000, 490000, 0, false],
+      'c-1': ['글 + 댓글 소통 · 1개월 · 23만 원 · 월 20회', 20, 1, 230000, 230000, 0, true],
+      'c-3': ['글 + 댓글 소통 · 3개월 · 64만 원 · 총 60회 (5만 원 할인)', 20, 3, 690000, 640000, 0, true]
     };
     var planSel = el('select'); var o0 = el('option', null, RN ? '지난 계약과 같게 (바꿀 때만 고르기)' : T ? '바꿀 때만 고르기' : '직접 입력'); o0.value = ''; planSel.appendChild(o0);
     Object.keys(PLAN).forEach(function (k) { var x = el('option', null, PLAN[k][0]); x.value = k; planSel.appendChild(x); });
@@ -1191,6 +1187,8 @@
     var rev = ctInput('number', v('revisions', 2)); rev.min = 1; rev.max = 10;
     var pfW = el('label', 'pfa-check ct-pfreq'); var pfReq = el('input'); pfReq.type = 'checkbox'; pfReq.checked = !!(T && T.portfolioRequired);
     pfW.appendChild(pfReq); pfW.appendChild(el('span', null, '할인가 계약 · 포트폴리오 활용 동의 필수'));
+    var careW = el('label', 'pfa-check'); var careChk = el('input'); careChk.type = 'checkbox'; careChk.checked = !!(T && T.care);
+    careW.appendChild(careChk); careW.appendChild(el('span', null, '댓글 소통 관리 포함 (계약서 업무 범위에 들어가요)'));
     g.appendChild(ctField('고객 상호', client, '모르면 비워두기 → 고객이 직접 입력'));
     g.appendChild(ctField('스레드 계정', account, '모르면 비워두기 → 고객이 직접 입력'));
     g.appendChild(ctField('시작일 *', start));
@@ -1208,7 +1206,8 @@
     g.appendChild(ctField('결제 방식', pay));
     g.appendChild(ctField('수정 횟수 (글 한 건당)', rev));
     f.appendChild(g);
-    var pfBoxW = el('div', 'pfa-field wide'); pfBoxW.appendChild(pfW); pfBoxW.appendChild(el('p', 'pfa-hint', '체크하면 고객이 포트폴리오 동의를 꼭 해야 서명할 수 있어요(할인 조건). 체크 안 하면 고객이 동의/미동의를 골라요. 이벤트 요금제는 자동으로 체크돼요.')); f.appendChild(pfBoxW);
+    var careBox = el('div', 'pfa-field wide'); careBox.appendChild(careW); f.appendChild(careBox);
+    var pfBoxW = el('div', 'pfa-field wide'); pfBoxW.appendChild(pfW); pfBoxW.appendChild(el('p', 'pfa-hint', '체크하면 고객이 포트폴리오 동의를 꼭 해야 서명할 수 있어요(할인 조건). 체크 안 하면 고객이 동의/미동의를 골라요.')); f.appendChild(pfBoxW);
     var poTouched = !!(T && T.postsTotal) && !RN;
     poT.addEventListener('input', function () { poTouched = true; });
     function auto() {
@@ -1224,7 +1223,7 @@
       var askText = function () {
         var sd = parseD(start.value);
         var when = sd ? (sd.getMonth() + 1) + '월 ' + sd.getDate() + '일' : '11월';
-        return '계정 대행 운영은 ' + when + '부터 시작됩니다\n\n진행 기간 선택 해주세요! (1개월 10만 원 / 2개월 18만 원 / 3개월 25만 원) - \n\n상호랑 계정 같은 나머지 정보는 계약서 링크에서 직접 적으시면 됩니다 :)';
+        return '계정 대행 운영은 ' + when + '부터 시작됩니다\n\n진행 상품이랑 기간 선택 해주세요!\n글 작성만 - 1개월 18만 원 / 3개월 49만 원\n댓글 소통까지 - 1개월 23만 원 / 3개월 64만 원\n\n선택 - \n\n상호랑 계정 같은 나머지 정보는 계약서 링크에서 직접 적으시면 됩니다 :)';
       };
       var updAsk = function () { askPre.textContent = askText(); };
       start.addEventListener('input', updAsk); start.addEventListener('change', updAsk);
@@ -1235,7 +1234,7 @@
     planSel.addEventListener('change', function () {
       var p = PLAN[planSel.value]; if (!p) return;
       poM.value = String(p[1]); months.value = String(p[2]);
-      pList.value = p[3] > p[4] ? String(p[3]) : ''; pTot.value = String(p[4]); poB.value = String(p[5] || 0); pfReq.checked = planSel.value.indexOf('ev-') === 0;
+      pList.value = p[3] > p[4] ? String(p[3]) : ''; pTot.value = String(p[4]); poB.value = String(p[5] || 0); careChk.checked = !!p[6]; pfReq.checked = false;
       poTouched = false; auto();
     });
     var foot = el('div', 'pfa-save ct-save');
@@ -1245,7 +1244,7 @@
       e.preventDefault();
       var body = { kind: 'threads', client: client.value, account: account.value, start: start.value, end: end.value, months: digits(months.value),
         testStart: tS.value, testEnd: tE.value, priceList: digits(pList.value), priceTotal: digits(pTot.value),
-        vat: vat.value, postsMonthly: digits(poM.value), postsTotal: digits(poT.value), postsBonus: digits(poB.value), portfolioRequired: pfReq.checked, payment: pay.value, firstReport: rep.value, revisions: digits(rev.value) || 2, pkg: (T && (T.kind || 'threads') === 'threads' && T.pkg) || '' };
+        vat: vat.value, postsMonthly: digits(poM.value), postsTotal: digits(poT.value), postsBonus: digits(poB.value), portfolioRequired: pfReq.checked, care: careChk.checked, payment: pay.value, firstReport: rep.value, revisions: digits(rev.value) || 2, pkg: (T && (T.kind || 'threads') === 'threads' && T.pkg) || '' };
       sv.disabled = true; st.textContent = '저장하는 중…';
       (T && !RN ? api('PUT', '/api/admin/contracts/' + src.id, body) : api('POST', '/api/admin/contracts', body)).then(function (j) {
         if (RN) return ctRenewDone(src, body, j);
