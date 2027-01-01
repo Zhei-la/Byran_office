@@ -262,6 +262,10 @@ async function importSeeds(store, dir) {
               else if (b.type === 'img' && b.keep) {
                 const o = olds.find((x) => (x.caption || '').includes(b.keep));
                 if (o) nb.push({ ...o, caption: b.caption != null ? b.caption : o.caption });
+              } else if (b.type === 'img' && b.file) {
+                const buf = fs.readFileSync(path.join(dir, path.basename(b.file)));
+                const mime = sniff(buf);
+                if (mime) nb.push({ type: 'img', img: +(await store.addImage(mime, buf)), caption: b.caption || '' });
               }
             }
             next.blocks = nb;
